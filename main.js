@@ -27,7 +27,6 @@
     { n: "05", id: "1dpZRwgJRubIET1Nd_rIsbCGj6jXEIKVK", title: "BFOA", cat: "party" },
     { n: "02", id: "1nQrvIZQef6KYPFJSR9dkumpleHCmjZ8d", title: "HOT HIT by NP", cat: "mv" },
     { n: "12", id: "yt-QpJhSL59zwk", title: "TA BU LOVE — NP", cat: "mv" },
-    { n: "03", id: "1XvtTAysdfw2WnDmktAHej0lctNhq4-LV", title: "Hắc Hổ Trailer", cat: "cinematic" },
     { n: "07", id: "10y_5VdUlCl2BslgAT6-pWxEPoAKecOWW", title: "Anh Quân", cat: "cinematic" },
   ];
   const FIRST = 6;
