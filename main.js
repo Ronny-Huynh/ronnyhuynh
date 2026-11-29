@@ -14,19 +14,21 @@
   let lenis = null;
 
   /* ---------- Data ---------- */
-  const CAT = { sports: "Sports", event: "Event", mv: "MV", cinematic: "Cinematic", portrait: "Portrait" };
+  const CAT = { sports: "Sports", party: "Party and Workshop", mv: "MV", cinematic: "Cinematic" };
+  // n = file number in /reels (video + poster)
   const WORKS = [
-    { id: "1QIUzcJqky5xov6JJPRZ9KuD46j2XCfw6", title: "YourFit × Wolf Active", cat: "sports" },
-    { id: "1nQrvIZQef6KYPFJSR9dkumpleHCmjZ8d", title: "HOT HIT by NP", cat: "mv" },
-    { id: "1XvtTAysdfw2WnDmktAHej0lctNhq4-LV", title: "Hắc Hổ Trailer", cat: "cinematic" },
-    { id: "10qqGK90yB4EHQr71U0hc2jYxbnZ1wntA", title: "BFS Party", cat: "event" },
-    { id: "1dpZRwgJRubIET1Nd_rIsbCGj6jXEIKVK", title: "BFOA", cat: "sports" },
-    { id: "1qUvGUbh6vN-RFLaVAjlpEcFx3AkQxk3e", title: "Saigon Night", cat: "cinematic" },
-    { id: "10y_5VdUlCl2BslgAT6-pWxEPoAKecOWW", title: "Anh Quân", cat: "portrait" },
-    { id: "1VWofHY1k7OFFfyca9jTJoCUb5rpj5Vn0", title: "Workout — YourFit", cat: "sports" },
-    { id: "17-GNj1LYG0VxTU1hEVDqRwjydnY6rda4", title: "Thermal 01", cat: "sports" },
-    { id: "1z5-pNkqQwEKLBaW-qQX_Uaf4YXGlaRwY", title: "Thermal 02", cat: "sports" },
-    { id: "1KBaranibWuVBrva4R3HWPTSp_irJ1M1b", title: "Sài Gòn", cat: "cinematic" },
+    { n: "01", id: "1QIUzcJqky5xov6JJPRZ9KuD46j2XCfw6", title: "YourFit × Wolf Active", cat: "sports" },
+    { n: "08", id: "1VWofHY1k7OFFfyca9jTJoCUb5rpj5Vn0", title: "Workout — YourFit", cat: "sports" },
+    { n: "09", id: "17-GNj1LYG0VxTU1hEVDqRwjydnY6rda4", title: "Thermal 01", cat: "sports" },
+    { n: "10", id: "1z5-pNkqQwEKLBaW-qQX_Uaf4YXGlaRwY", title: "Thermal 02", cat: "sports" },
+    { n: "06", id: "1qUvGUbh6vN-RFLaVAjlpEcFx3AkQxk3e", title: "Saigon Night", cat: "party" },
+    { n: "11", id: "1KBaranibWuVBrva4R3HWPTSp_irJ1M1b", title: "Sài Gòn", cat: "party" },
+    { n: "04", id: "10qqGK90yB4EHQr71U0hc2jYxbnZ1wntA", title: "BFS Party", cat: "party" },
+    { n: "05", id: "1dpZRwgJRubIET1Nd_rIsbCGj6jXEIKVK", title: "BFOA", cat: "party" },
+    { n: "02", id: "1nQrvIZQef6KYPFJSR9dkumpleHCmjZ8d", title: "HOT HIT by NP", cat: "mv" },
+    { n: "12", id: "yt-QpJhSL59zwk", title: "TA BU LOVE — NP", cat: "mv" },
+    { n: "03", id: "1XvtTAysdfw2WnDmktAHej0lctNhq4-LV", title: "Hắc Hổ Trailer", cat: "cinematic" },
+    { n: "07", id: "10y_5VdUlCl2BslgAT6-pWxEPoAKecOWW", title: "Anh Quân", cat: "cinematic" },
   ];
   const FIRST = 6;
 
@@ -53,7 +55,7 @@
     <li class="card" data-cat="${w.cat}" data-extra="${i >= FIRST}">
       <button class="card-btn" type="button" data-video="${w.id}" data-title="${esc(w.title)}" data-cursor="view" aria-label="Xem video ${esc(w.title)}">
         <span class="card-media">
-          <img src="reels/${String(i + 1).padStart(2, "0")}.jpg" alt="" loading="lazy" decoding="async" width="720" height="405">
+          <img src="reels/${w.n}.jpg" alt="" loading="lazy" decoding="async" width="720" height="405">
           <span class="card-num" data-n="${i + 1}">${String(i + 1).padStart(2, "0")}</span>
         </span>
         <span class="card-meta"><span class="card-title">${esc(w.title)}</span><span class="card-tag">${CAT[w.cat]}</span></span>
@@ -112,8 +114,8 @@
     built = true;
     feed.innerHTML = WORKS.map((w, i) => `
       <article class="slide" data-i="${i}" aria-label="${esc(w.title)}">
-        <div class="slide-bg" style="background-image:url(reels/${pad2(i + 1)}.jpg)"></div>
-        <video class="slide-video" playsinline loop preload="none" poster="reels/${pad2(i + 1)}.jpg" data-src="reels/${pad2(i + 1)}.mp4"></video>
+        <div class="slide-bg" style="background-image:url(reels/${w.n}.jpg)"></div>
+        <video class="slide-video" playsinline loop preload="none" poster="reels/${w.n}.jpg" data-src="reels/${w.n}.mp4"></video>
         <button class="slide-tap" type="button" data-cursor="view" aria-label="Phát hoặc tạm dừng ${esc(w.title)}"></button>
         <div class="slide-flash" aria-hidden="true"></div>
         <div class="slide-info"><span class="slide-tag">${CAT[w.cat]}</span><h3>${esc(w.title)}</h3></div>
