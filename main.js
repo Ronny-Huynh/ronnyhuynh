@@ -53,7 +53,7 @@
     <li class="card" data-cat="${w.cat}" data-extra="${i >= FIRST}">
       <button class="card-btn" type="button" data-video="${w.id}" data-title="${esc(w.title)}" data-cursor="view" aria-label="Xem video ${esc(w.title)}">
         <span class="card-media">
-          <img src="https://drive.google.com/thumbnail?id=${w.id}&sz=w1000" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="1000" height="625">
+          <img src="reels/${String(i + 1).padStart(2, "0")}.jpg" alt="" loading="lazy" decoding="async" width="720" height="405">
           <span class="card-num" data-n="${i + 1}">${String(i + 1).padStart(2, "0")}</span>
         </span>
         <span class="card-meta"><span class="card-title">${esc(w.title)}</span><span class="card-tag">${CAT[w.cat]}</span></span>
@@ -96,55 +96,141 @@
   moreBtn.addEventListener("click", () => { expanded = true; updateGrid(true); });
   updateGrid(false);
 
-  /* ---------- Player dialog ---------- */
-  const dlg = $("#player");
-  const stage = $(".player-stage", dlg);
-  let lastFocus = null;
-  let closing = false;
+  /* ---------- Reels viewer: vertical snap feed, autoplay on the slide in view ---------- */
+  const dlg = $("#reels");
+  const feed = $(".reel-feed", dlg);
+  const countEl = $("#reel-count");
+  const hint = $("#reel-hint");
+  const muteBtn = $("#reel-mute");
+  const curEl = $(".cursor");
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const fmt = (t) => `${Math.floor(t / 60)}:${pad2(Math.floor(t % 60))}`;
+  let slides = [], current = 0, muted = false, seeking = false, firstHint = true, hintTimer = 0, closing = false, lastFocus = null, built = false;
 
-  function openPlayer(id, title) {
+  function buildFeed() {
+    if (built) return;
+    built = true;
+    feed.innerHTML = WORKS.map((w, i) => `
+      <article class="slide" data-i="${i}" aria-label="${esc(w.title)}">
+        <div class="slide-bg" style="background-image:url(reels/${pad2(i + 1)}.jpg)"></div>
+        <video class="slide-video" playsinline loop preload="none" poster="reels/${pad2(i + 1)}.jpg" data-src="reels/${pad2(i + 1)}.mp4"></video>
+        <button class="slide-tap" type="button" data-cursor="view" aria-label="Phát hoặc tạm dừng ${esc(w.title)}"></button>
+        <div class="slide-flash" aria-hidden="true"></div>
+        <div class="slide-info"><span class="slide-tag">${CAT[w.cat]}</span><h3>${esc(w.title)}</h3></div>
+        <div class="slide-bar"><span class="slide-time">0:00</span><input class="slide-seek" type="range" min="0" max="1000" value="0" aria-label="Tua video"><span class="slide-dur">0:00</span></div>
+      </article>`).join("");
+    slides = $$(".slide", feed);
+    slides.forEach((sl) => {
+      const v = $("video", sl), seek = $(".slide-seek", sl), flash = $(".slide-flash", sl);
+      v.addEventListener("loadedmetadata", () => { v.classList.toggle("is-portrait", v.videoHeight > v.videoWidth); $(".slide-dur", sl).textContent = fmt(v.duration || 0); });
+      $(".slide-tap", sl).addEventListener("click", () => {
+        const wasPaused = v.paused;
+        if (wasPaused) { const p = v.play(); p && p.catch(() => {}); } else v.pause();
+        flash.textContent = wasPaused ? "▶" : "❚❚";
+        flash.animate([{ opacity: 1, transform: "scale(.7)" }, { opacity: 0, transform: "scale(1.25)" }], { duration: 650, easing: "ease-out" });
+      });
+      seek.addEventListener("pointerdown", () => { seeking = true; });
+      seek.addEventListener("input", () => { if (v.duration) v.currentTime = (seek.value / 1000) * v.duration; seek.style.setProperty("--p", seek.value / 10 + "%"); $(".slide-time", sl).textContent = fmt(v.currentTime); });
+    });
+    addEventListener("pointerup", () => { seeking = false; });
+    // load videos only near the viewport, release the ones far away
+    const near = new IntersectionObserver((es) => es.forEach((e) => {
+      const v = $("video", e.target);
+      if (e.isIntersecting) { if (!v.getAttribute("src")) { v.src = v.dataset.src; v.preload = "auto"; } }
+      else if (v.getAttribute("src")) { v.pause(); v.removeAttribute("src"); v.load(); }
+    }), { root: feed, rootMargin: "100% 0px" });
+    const act = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio >= 0.6) activate(+e.target.dataset.i); }), { root: feed, threshold: [0.6] });
+    slides.forEach((sl) => { near.observe(sl); act.observe(sl); });
+  }
+  function setMuted(m) {
+    muted = m;
+    $$("video", feed).forEach((v) => { v.muted = m; });
+    muteBtn.setAttribute("aria-pressed", String(m));
+  }
+  function showHint(i) {
+    clearTimeout(hintTimer);
+    const last = i === WORKS.length - 1;
+    hint.classList.toggle("is-last", last);
+    $(".reel-hint-text", hint).textContent = last ? "Hết rồi · Xem lại từ đầu" : i === 0 || firstHint ? "Lướt lên để xem tiếp" : "Lướt tiếp";
+    hint.classList.add("show");
+    if (!last && !firstHint) hintTimer = setTimeout(() => hint.classList.remove("show"), 3600);
+    firstHint = false;
+  }
+  function activate(i) {
+    if (!dlg.open || !slides[i]) return;
+    current = i;
+    countEl.textContent = `${pad2(i + 1)} / ${WORKS.length}`;
+    slides.forEach((sl, j) => { if (j !== i) $("video", sl).pause(); });
+    const v = $("video", slides[i]);
+    if (!v.getAttribute("src")) { v.src = v.dataset.src; v.preload = "auto"; }
+    v.muted = muted;
+    const p = v.play();
+    if (p) p.catch(() => { setMuted(true); const q = v.play(); q && q.catch(() => {}); });
+    showHint(i);
+  }
+  function goTo(i) {
+    const n = Math.max(0, Math.min(WORKS.length - 1, i));
+    slides[n].scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+  function tick() {
+    if (!dlg.open) return;
+    const sl = slides[current];
+    if (sl) {
+      const v = $("video", sl), seek = $(".slide-seek", sl);
+      if (v.duration && !seeking) {
+        seek.value = (v.currentTime / v.duration) * 1000;
+        seek.style.setProperty("--p", seek.value / 10 + "%");
+        $(".slide-time", sl).textContent = fmt(v.currentTime);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  function openReels(index) {
     lastFocus = document.activeElement;
-    $("#player-title").textContent = title;
-    $("#player-ext").href = `https://drive.google.com/file/d/${id}/view`;
-    stage.innerHTML = `<iframe src="https://drive.google.com/file/d/${id}/preview" title="${esc(title)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
+    buildFeed();
+    closing = false;
     dlg.removeAttribute("data-closing");
     dlg.showModal();
-    // Phones: Drive's mobile player crops the video, so render it at a desktop width and scale it to fit
-    if (matchMedia("(max-width: 720px)").matches) {
-      const f = $("iframe", stage), k = stage.clientWidth / 800;
-      f.style.cssText = `width:800px;height:${stage.clientHeight / k}px;transform:scale(${k});transform-origin:0 0;`;
-    }
     lenis && lenis.stop();
-    suspendSound(); // the video has its own sound
+    suspendSound(); // the reels bring their own sound
+    try { curEl.hidePopover(); curEl.showPopover(); } catch (e) { /* popover unsupported */ }
+    feed.scrollTop = index * feed.clientHeight;
+    firstHint = true;
+    requestAnimationFrame(() => { activate(index); requestAnimationFrame(tick); });
   }
-  function closePlayer() {
+  function closeReels() {
     if (!dlg.open || closing) return;
     closing = true;
     dlg.setAttribute("data-closing", "");
     setTimeout(() => dlg.close(), reduce ? 0 : 380);
   }
-  dlg.addEventListener("cancel", (e) => { e.preventDefault(); closePlayer(); });
+  dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeReels(); });
   dlg.addEventListener("close", () => {
     closing = false;
     dlg.removeAttribute("data-closing");
-    stage.innerHTML = "";
+    $$("video", feed).forEach((v) => v.pause());
     lenis && lenis.start();
     resumeSound();
+    try { curEl.hidePopover(); curEl.showPopover(); } catch (e) { /* ignore */ }
     lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
   });
-  $("#player-close").addEventListener("click", closePlayer);
-  // Light-dismiss fallback for browsers without <dialog closedby> (Safari)
-  if (!("closedBy" in HTMLDialogElement.prototype)) {
-    dlg.addEventListener("click", (e) => {
-      if (e.target !== dlg) return;
-      const r = dlg.getBoundingClientRect();
-      const inside = r.top <= e.clientY && e.clientY <= r.top + r.height && r.left <= e.clientX && e.clientX <= r.left + r.width;
-      if (!inside) closePlayer();
-    });
-  }
+  $("#reel-close").addEventListener("click", closeReels);
+  muteBtn.addEventListener("click", () => setMuted(!muted));
+  $("#reel-prev").addEventListener("click", () => goTo(current - 1));
+  $("#reel-next").addEventListener("click", () => goTo(current + 1));
+  hint.addEventListener("click", () => goTo(current === WORKS.length - 1 ? 0 : current + 1));
+  dlg.addEventListener("keydown", (e) => {
+    const k = e.key;
+    if (k === "ArrowDown" || k === "PageDown" || k === "j") { e.preventDefault(); goTo(current + 1); }
+    else if (k === "ArrowUp" || k === "PageUp" || k === "k") { e.preventDefault(); goTo(current - 1); }
+    else if (k === "m") setMuted(!muted);
+    else if (k === " " && e.target.tagName !== "BUTTON" && e.target.tagName !== "INPUT") { e.preventDefault(); $(".slide-tap", slides[current]).click(); }
+  });
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-video]");
-    if (t) openPlayer(t.dataset.video, t.dataset.title);
+    if (!t) return;
+    const idx = WORKS.findIndex((w) => w.id === t.dataset.video);
+    openReels(idx < 0 ? 0 : idx);
   });
 
   /* ---------- Gold viewfinder cursor ---------- */
@@ -155,6 +241,7 @@
     const dot = $(".cursor-dot", cur);
     const tagText = $(".cursor-tag em", cur);
     root.classList.add("has-cursor");
+    try { cur.showPopover(); } catch (e) { /* popover unsupported: stays an ordinary fixed layer */ }
     cur.classList.add("is-hidden");
     let tx = innerWidth / 2, ty = innerHeight / 2, rx = tx, ry = ty, tilt = 0;
     addEventListener("pointermove", (e) => {
@@ -195,9 +282,6 @@
       cur.classList.toggle("is-link", !view && !!link);
       tagText.textContent = view ? "Play" : link ? "Focus" : "Rec";
     });
-    // Over the Drive iframe the page cannot track the pointer, so show the native cursor there
-    stage.addEventListener("pointerenter", () => cur.classList.add("is-native"));
-    stage.addEventListener("pointerleave", () => cur.classList.remove("is-native"));
   }
 
   /* ---------- Video housekeeping: play only while visible ---------- */

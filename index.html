@@ -21,7 +21,7 @@
 <a class="skip" href="#work">Bỏ qua, tới tác phẩm</a>
 
 <!-- Custom cursor: gold camera viewfinder (desktop pointers only, enabled by JS) -->
-<div class="cursor" aria-hidden="true">
+<div class="cursor" popover="manual" aria-hidden="true">
   <span class="cursor-frame"><i></i><i></i><i></i><i></i><span class="cursor-tag"><b></b><em>REC</em></span></span>
   <span class="cursor-dot"></span>
 </div>
@@ -231,15 +231,22 @@
   </section>
 </main>
 
-<dialog class="player" id="player" closedby="any" aria-labelledby="player-title">
-  <div class="player-bar">
-    <h2 id="player-title">Video</h2>
-    <div class="player-actions">
-      <a class="player-ext" id="player-ext" href="#" target="_blank" rel="noopener"><span class="hide-s">Mở trong </span>Drive ↗</a>
-      <button class="player-close" type="button" id="player-close" aria-label="Đóng video"><span class="hide-s">Đóng </span>✕</button>
+<dialog class="reels" id="reels" aria-label="Tác phẩm dạng Reels">
+  <div class="reel-feed" data-lenis-prevent></div>
+  <div class="reel-top">
+    <span class="reel-count" id="reel-count" aria-live="polite">01 / 11</span>
+    <div class="reel-tools">
+      <button class="reel-btn" id="reel-mute" type="button" aria-pressed="false" aria-label="Bật hoặc tắt tiếng">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="mute-wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="mute-slash" d="M3 3l18 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <button class="reel-btn" id="reel-close" type="button" aria-label="Đóng Reels">✕</button>
     </div>
   </div>
-  <div class="player-stage"></div>
+  <div class="reel-nav">
+    <button class="reel-btn" id="reel-prev" type="button" aria-label="Video trước">↑</button>
+    <button class="reel-btn" id="reel-next" type="button" aria-label="Video tiếp theo">↓</button>
+  </div>
+  <button class="reel-hint" id="reel-hint" type="button" data-cursor="view"><span class="reel-hint-text">Lướt lên để xem tiếp</span><i class="reel-chev" aria-hidden="true"></i></button>
 </dialog>
 
 <script src="assets/vendor/gsap.min.js"></script>
