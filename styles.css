@@ -327,3 +327,13 @@ html.is-blurring :is(.hero-video, .feature-video, .card-media, .portrait img, .s
   html:not([data-force-motion]) .feature-frame { clip-path: none; }
   html:not([data-force-motion]) .feature-head { display: none; }
 }
+
+/* ===== Phone: compact video dialog ===== */
+@media (max-width: 720px) {
+  .player { width: calc(100vw - 16px); max-height: 94svh; border-radius: 16px; }
+  .player-bar { padding: 10px 12px; gap: 8px; }
+  .player-bar h2 { flex: 1; min-width: 0; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player-actions { flex: none; gap: 6px; }
+  .player-ext, .player-close { min-height: 40px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
+  .player-stage { aspect-ratio: auto; height: calc((100vw - 18px) * 9 / 16); max-height: none; overflow: hidden; }
+}

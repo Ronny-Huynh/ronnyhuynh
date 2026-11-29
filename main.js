@@ -109,6 +109,11 @@
     stage.innerHTML = `<iframe src="https://drive.google.com/file/d/${id}/preview" title="${esc(title)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
     dlg.removeAttribute("data-closing");
     dlg.showModal();
+    // Phones: Drive's mobile player crops the video, so render it at a desktop width and scale it to fit
+    if (matchMedia("(max-width: 720px)").matches) {
+      const f = $("iframe", stage), k = stage.clientWidth / 800;
+      f.style.cssText = `width:800px;height:${stage.clientHeight / k}px;transform:scale(${k});transform-origin:0 0;`;
+    }
     lenis && lenis.stop();
     suspendSound(); // the video has its own sound
   }
