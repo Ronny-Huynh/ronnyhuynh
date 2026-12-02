@@ -25,6 +25,8 @@
     { n: "11", id: "1KBaranibWuVBrva4R3HWPTSp_irJ1M1b", title: "Sài Gòn", cat: "party" },
     { n: "04", id: "10qqGK90yB4EHQr71U0hc2jYxbnZ1wntA", title: "BFS Party", cat: "party" },
     { n: "05", id: "1dpZRwgJRubIET1Nd_rIsbCGj6jXEIKVK", title: "BFOA", cat: "party" },
+    { n: "13", id: "1T-jKDA_OzN6tbHMLWm7W23NBaSJ1wuGF", title: "Cykas", cat: "party" },
+    { n: "14", id: "1BCglWv004-5ApdSUpYvg-gkeGPDSDZkQ", title: "Cykas 2", cat: "party" },
     { n: "02", id: "1nQrvIZQef6KYPFJSR9dkumpleHCmjZ8d", title: "HOT HIT by NP", cat: "mv" },
     { n: "12", id: "yt-QpJhSL59zwk", title: "TA BU LOVE — NP", cat: "mv" },
     { n: "07", id: "10y_5VdUlCl2BslgAT6-pWxEPoAKecOWW", title: "Anh Quân", cat: "cinematic" },
