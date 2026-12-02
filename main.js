@@ -117,6 +117,8 @@
         <video class="slide-video" playsinline loop preload="none" poster="reels/${w.n}.jpg" data-src="reels/${w.n}.mp4"></video>
         <button class="slide-tap" type="button" data-cursor="view" aria-label="Phát hoặc tạm dừng ${esc(w.title)}"></button>
         <div class="slide-flash" aria-hidden="true"></div>
+        <div class="slide-skip skip-l" aria-hidden="true"><span>◀◀</span><b>5 giây</b></div>
+        <div class="slide-skip skip-r" aria-hidden="true"><span>▶▶</span><b>5 giây</b></div>
         <div class="slide-info"><span class="slide-tag">${CAT[w.cat]}</span><h3>${esc(w.title)}</h3></div>
         <div class="slide-bar"><span class="slide-time">0:00</span><input class="slide-seek" type="range" min="0" max="1000" value="0" aria-label="Tua video"><span class="slide-dur">0:00</span></div>
       </article>`).join("");
@@ -124,12 +126,37 @@
     slides.forEach((sl) => {
       const v = $("video", sl), seek = $(".slide-seek", sl), flash = $(".slide-flash", sl);
       v.addEventListener("loadedmetadata", () => { v.classList.toggle("is-portrait", v.videoHeight > v.videoWidth); $(".slide-dur", sl).textContent = fmt(v.duration || 0); });
-      $(".slide-tap", sl).addEventListener("click", () => {
-        const wasPaused = v.paused;
-        if (wasPaused) { const p = v.play(); p && p.catch(() => {}); } else v.pause();
-        flash.textContent = wasPaused ? "▶" : "❚❚";
-        flash.animate([{ opacity: 1, transform: "scale(.7)" }, { opacity: 0, transform: "scale(1.25)" }], { duration: 650, easing: "ease-out" });
+      // Tap = play/pause. Double-tap the left side = back 5s, the right side = forward 5s (keeps adding while you keep tapping).
+      const tap = $(".slide-tap", sl);
+      let lastTap = 0, lastSkip = 0, single = 0, acc = 0, accSide = 0;
+      const skipBy = (dir, x) => {
+        if (!v.duration) return;
+        v.currentTime = Math.max(0, Math.min(v.duration - 0.05, v.currentTime + dir * 5));
+        acc = accSide === dir && performance.now() - lastSkip < 900 ? acc + 5 : 5;
+        accSide = dir; lastSkip = performance.now();
+        const el = $(dir < 0 ? ".skip-l" : ".skip-r", sl);
+        $("b", el).textContent = acc + " giây";
+        el.getAnimations().forEach((an) => an.cancel());
+        el.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: 700, easing: "ease-out" });
+      };
+      tap.addEventListener("click", (e) => {
+        const now = performance.now();
+        const r = tap.getBoundingClientRect();
+        const rel = (e.clientX - r.left) / r.width;
+        const side = rel < 0.4 ? -1 : rel > 0.6 ? 1 : 0;
+        const chained = now - lastSkip < 600;      // already skipping: every extra tap skips again
+        const dbl = now - lastTap < 300;
+        lastTap = now;
+        if (side && (dbl || chained)) { clearTimeout(single); skipBy(side); return; }
+        clearTimeout(single);
+        single = setTimeout(() => {
+          const wasPaused = v.paused;
+          if (wasPaused) { const pr = v.play(); pr && pr.catch(() => {}); } else v.pause();
+          flash.textContent = wasPaused ? "▶" : "❚❚";
+          flash.animate([{ opacity: 1, transform: "scale(.7)" }, { opacity: 0, transform: "scale(1.25)" }], { duration: 650, easing: "ease-out" });
+        }, 300);
       });
+      sl._skip = skipBy;
       seek.addEventListener("pointerdown", () => { seeking = true; });
       seek.addEventListener("input", () => { if (v.duration) v.currentTime = (seek.value / 1000) * v.duration; seek.style.setProperty("--p", seek.value / 10 + "%"); $(".slide-time", sl).textContent = fmt(v.currentTime); });
     });
@@ -224,6 +251,8 @@
     const k = e.key;
     if (k === "ArrowDown" || k === "PageDown" || k === "j") { e.preventDefault(); goTo(current + 1); }
     else if (k === "ArrowUp" || k === "PageUp" || k === "k") { e.preventDefault(); goTo(current - 1); }
+    else if (k === "ArrowLeft" && e.target.tagName !== "INPUT") { e.preventDefault(); slides[current]._skip(-1); }
+    else if (k === "ArrowRight" && e.target.tagName !== "INPUT") { e.preventDefault(); slides[current]._skip(1); }
     else if (k === "m") setMuted(!muted);
     else if (k === " " && e.target.tagName !== "BUTTON" && e.target.tagName !== "INPUT") { e.preventDefault(); $(".slide-tap", slides[current]).click(); }
   });
