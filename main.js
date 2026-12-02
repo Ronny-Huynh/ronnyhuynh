@@ -130,8 +130,8 @@
       v.addEventListener("loadedmetadata", () => { v.classList.toggle("is-portrait", v.videoHeight > v.videoWidth); $(".slide-dur", sl).textContent = fmt(v.duration || 0); });
       // Tap = play/pause. Double-tap the left side = back 5s, the right side = forward 5s (keeps adding while you keep tapping).
       const tap = $(".slide-tap", sl);
-      let lastTap = 0, lastSkip = 0, single = 0, acc = 0, accSide = 0;
-      const skipBy = (dir, x) => {
+      let lastTap = 0, lastSide = 0, lastSkip = 0, single = 0, acc = 0, accSide = 0;
+      const skipBy = (dir) => {
         if (!v.duration) return;
         v.currentTime = Math.max(0, Math.min(v.duration - 0.05, v.currentTime + dir * 5));
         acc = accSide === dir && performance.now() - lastSkip < 900 ? acc + 5 : 5;
@@ -144,11 +144,13 @@
       tap.addEventListener("click", (e) => {
         const now = performance.now();
         const r = tap.getBoundingClientRect();
-        const rel = (e.clientX - r.left) / r.width;
+        const isPointer = e.detail > 0 || e.clientX !== 0 || e.clientY !== 0;
+        const rel = isPointer && r.width ? (e.clientX - r.left) / r.width : 0.5;
         const side = rel < 0.4 ? -1 : rel > 0.6 ? 1 : 0;
-        const chained = now - lastSkip < 600;      // already skipping: every extra tap skips again
-        const dbl = now - lastTap < 300;
+        const chained = side !== 0 && side === accSide && now - lastSkip < 600; // already skipping on same side: every extra tap skips again
+        const dbl = side !== 0 && side === lastSide && now - lastTap < 300;
         lastTap = now;
+        lastSide = side;
         if (side && (dbl || chained)) { clearTimeout(single); skipBy(side); return; }
         clearTimeout(single);
         single = setTimeout(() => {
