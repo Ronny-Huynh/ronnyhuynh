@@ -19,7 +19,7 @@
     const url = location.href;
     const target = android
       ? "intent://" + url.replace(/^https?:\/\//, "").replace(/#.*$/, "") + "#Intent;scheme=" + location.protocol.replace(":", "") + ";package=com.android.chrome;end"
-      : "x-safari-" + url;
+      : ""; // iOS has no dependable link to Safari: unknown schemes blank the page
     const browser = android ? "Chrome" : "Safari";
     const go = () => { location.href = target; };
 
@@ -33,8 +33,8 @@
       const btn = "font:600 16px system-ui,sans-serif;border-radius:999px;padding:13px 26px;min-width:230px;border:1px solid #F76A2D;";
       box.innerHTML =
         '<p style="margin:0;font-size:24px;font-weight:700;color:#fff">Mở bằng ' + browser + " để xem trọn vẹn</p>" +
-        '<p style="margin:0;max-width:320px">Bấm nút bên dưới. Nếu không chuyển, bấm <b style="color:#F76A2D">⋯</b> (hoặc <b style="color:#F76A2D">⋮</b>) ở góc màn hình rồi chọn <b style="color:#F76A2D">Mở bằng trình duyệt</b>.</p>' +
-        '<button type="button" data-a="go" style="' + btn + 'background:#F76A2D;color:#090A10">Mở ' + browser + "</button>" +
+        '<p style="margin:0;max-width:320px">' + (android ? "Bấm nút bên dưới. Nếu không chuyển, bấm" : "Bấm") + ' <b style="color:#F76A2D">⋯</b> (hoặc <b style="color:#F76A2D">⋮</b>) ở góc màn hình rồi chọn <b style="color:#F76A2D">Mở bằng trình duyệt</b>.</p>' +
+        (android ? '<button type="button" data-a="go" style="' + btn + 'background:#F76A2D;color:#090A10">Mở Chrome</button>' : "") +
         '<button type="button" data-a="copy" style="' + btn + 'background:transparent;color:#BFD4E3">Sao chép liên kết</button>' +
         '<button type="button" data-a="stay" style="background:none;border:0;color:#7A8797;text-decoration:underline;padding:10px;font:14px system-ui,sans-serif">Xem tiếp tại đây</button>';
       box.addEventListener("click", (e) => {
