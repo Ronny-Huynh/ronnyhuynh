@@ -55,6 +55,8 @@ html.film-pending #film {
   background: transparent; color: var(--f-dusk); font: 600 14px/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
 }
 .fg-tap[hidden] { display: none; }
+.fg-here { margin-top: 1em; padding: .95em 1.7em; border-radius: 999px; border: 0; background: var(--f-acc); color: var(--f-ink); font: 700 15px/1 var(--f-body); cursor: pointer; }
+.fg-here[hidden] { display: none; }
 .fg-skip {
   margin-top: .6em; padding: 8px 6px; background: none; border: 0; cursor: pointer;
   font: 500 13px/1 var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: rgba(191,212,227,.62);
@@ -172,4 +174,10 @@ html.film-pending #film {
   html:not([data-force-motion]) .fg-arc, html:not([data-force-motion]) .fg-head { animation: none; stroke-dashoffset: 0; opacity: 1; }
   html:not([data-force-motion]) .fr-disc { animation: none; }
   html:not([data-force-motion]) .film-toast { transition: opacity .3s ease; transform: translate(-50%, 0); }
+}
+
+/* Sideways mode: the app keeps the page upright, so turn the whole film 90 degrees */
+@media (orientation: portrait) {
+  html.film-rotate.film-pending #film { inset: auto; top: 50%; left: 50%; width: 100vh; width: 100dvh; height: 100vw; transform: translate(-50%, -50%) rotate(90deg); }
+  html.film-rotate .film-stage { width: min(100vh, calc(100vw * 16 / 9)); width: min(100dvh, calc(100vw * 16 / 9)); }
 }

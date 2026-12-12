@@ -46,7 +46,8 @@
   const mqCoarse = matchMedia("(pointer: coarse)");
   const isTouch = () => mqCoarse.matches || ("ontouchstart" in window && navigator.maxTouchPoints > 0);
   // Gate only phones/tablets: a desktop window cannot be rotated.
-  const needsGate = () => mqPortrait.matches && mqCoarse.matches;
+  let sideways = false; // picture turned by CSS because the app will not rotate
+  const needsGate = () => !sideways && mqPortrait.matches && mqCoarse.matches;
   const reduce = () => !!(window.RH && window.RH.reduce);
 
   let phase = "ready";      // "ready" | "trailer"
@@ -79,6 +80,7 @@
       '<p class="fg-small" data-gate-sub>For the full experience</p>' +
       '<p class="fg-vi" lang="vi">Xoay ngang điện thoại để xem phim mở đầu</p>' +
       '<button class="fg-tap" type="button" hidden>Tap to rotate</button>' +
+      '<button class="fg-here" type="button" hidden>Xem ngang ngay tại đây</button>' +
       '<button class="fg-skip" type="button" hidden>Skip intro</button>' +
     '</section>' +
     '<section class="film-ready">' +
@@ -156,8 +158,8 @@
     const el = document.createElement("div");
     el.className = "fl-layer fl-clip";
     el.innerHTML =
-      '<img class="fl-poster" src="reels/' + c.n + '.jpg" alt="">' +
-      '<video class="fl-video" muted playsinline preload="none" poster="reels/' + c.n + '.jpg"></video>' +
+      '<img class="fl-poster" src="assets/trailer/' + c.n + '.jpg" alt="">' +
+      '<video class="fl-video" muted playsinline preload="none" poster="assets/trailer/' + c.n + '.jpg"></video>' +
       '<div class="fl-slate"><span class="fl-scene">Scene 0' + (i + 1) + '</span><span class="fl-label"></span></div>';
     el.querySelector(".fl-label").textContent = c.label;
     clipsWrap.appendChild(el);
@@ -210,7 +212,8 @@
     }
     show(gateEl, gated);
     // Escape route for rotation lock: offer "Skip intro" after a few seconds on the gate
-    if (gated && !gateTimer) gateTimer = setTimeout(() => { gateSkip.hidden = false; }, 6000);
+    if (gated && !gateTimer) gateTimer = setTimeout(() => { gateSkip.hidden = false; gateHere.hidden = false; }, 6000);
+    if (window.__inApp) gateHere.hidden = false;
     show(readyEl, !gated && phase === "ready");
     show(stage, !gated && phase === "trailer");
     skipBtn.classList.toggle("is-gated", gated);
@@ -273,7 +276,7 @@
   function buildTimeline() {
     const R = reduce();
     const g = window.gsap;
-    const heroV = prepVideo($(".fl-hero .fl-video"), "assets/hero.mp4", 0);
+    const heroV = $(".fl-hero .fl-video");
     // Clips load just in time (4s before their cut) so they do not fight each other for bandwidth.
     const clipVs = clipEls.map((el) => el.querySelector(".fl-video"));
 
@@ -343,7 +346,6 @@
       const v = clipVs[i];
       const kind = FX[i % FX.length];
       const prev = i > 0 ? clipEls[i - 1] : hero;
-      t.call(() => { if (!v.dataset.prepped) { v.dataset.prepped = "1"; prepVideo(v, "reels/" + CLIPS[i].n + ".mp4", CLIPS[i].from); } }, null, Math.max(0, at - 4));
       t.call(() => playVideo(v), null, at - 0.3);
       t.call(() => sfx("whoosh"), null, at - 0.12);
       const media = el.querySelectorAll(".fl-poster, .fl-video");
@@ -458,7 +460,7 @@
   /* ---------------- END ---------------- */
   function toast(wasLocked) {
     // When we locked orientation, unlocking already returns the screen to the sensor orientation.
-    if (wasLocked || !isTouch() || mqPortrait.matches) return;
+    if (wasLocked || !isTouch() || (mqPortrait.matches && !sideways)) return;
     const t = document.createElement("div");
     t.className = "film-toast";
     t.setAttribute("role", "status");
@@ -496,10 +498,25 @@
   /* ---------------- Events ---------------- */
   const safe = (fn) => function () { try { return fn.apply(this, arguments); } catch (e) { end(); } };
 
+  // In-app browsers only let a video play if it was started by a tap, so wake them all inside that tap.
+  function primeVideos() {
+    const list = [[$(".fl-hero .fl-video"), "assets/hero.mp4"]]
+      .concat(clipEls.map((el, i) => [el.querySelector(".fl-video"), "assets/trailer/" + CLIPS[i].n + ".mp4"]));
+    list.forEach(([v, src]) => {
+      if (v.dataset.prepped) return;
+      v.dataset.prepped = "1";
+      prepVideo(v, src, 0);
+      try {
+        const p = v.play();
+        p && p.then(() => { if (!active.has(v)) { v.pause(); v.currentTime = 0; } }).catch(() => {});
+      } catch (e) { /* poster stays */ }
+    });
+  }
   const onPlay = safe(function () {
     if (ended || gated || phase !== "ready") return;
     try { window.SFX && window.SFX.unlock(); } catch (e) { /* ignore */ }
     sfx("click");
+    primeVideos();
     try {
       const RH = window.RH;
       const au = document.getElementById("hero-audio");
@@ -546,6 +563,13 @@
   }
   function unbind() { try { bind(false); } catch (e) { /* ignore */ } }
 
+  const gateHere = $(".fg-here");
+  gateHere.addEventListener("click", safe(function () {
+    try { window.SFX && window.SFX.unlock(); } catch (e) { /* ignore */ }
+    sideways = true;
+    root.classList.add("film-rotate");
+    render();
+  }));
   playBtn.addEventListener("click", onPlay);
   skipBtn.addEventListener("click", onSkip);
   tapBtn.addEventListener("click", onTap);

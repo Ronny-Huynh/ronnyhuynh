@@ -197,7 +197,7 @@
     if (!v.getAttribute("src")) { v.src = v.dataset.src; v.preload = "auto"; }
     v.muted = muted;
     const p = v.play();
-    if (p) p.catch(() => { setMuted(true); const q = v.play(); q && q.catch(() => {}); });
+    if (p) p.catch(() => { setMuted(true); const q = v.play(); q && q.catch(() => { $(".reel-hint-text", hint).textContent = "Chạm vào video để phát"; hint.classList.add("show"); }); });
     showHint(i);
   }
   function goTo(i) {
@@ -223,6 +223,8 @@
     closing = false;
     dlg.removeAttribute("data-closing");
     dlg.showModal();
+    // Still inside the tap: unlock every video so later slides may play in in-app browsers.
+    slides.forEach((sl) => { const v = $("video", sl); if (!v.getAttribute("src")) v.load(); });
     lenis && lenis.stop();
     suspendSound(); // the reels bring their own sound
     try { curEl.hidePopover(); curEl.showPopover(); } catch (e) { /* popover unsupported */ }

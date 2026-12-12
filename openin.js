@@ -13,6 +13,7 @@
     // Any other embedded webview: Android marks it "; wv)", iOS leaves out "Safari/".
     const webview = android ? /; wv\)/.test(ua) : !/Safari\//.test(ua) && !navigator.standalone;
     if (!social && !webview) return;
+    window.__inApp = true; // film.js offers "watch sideways here"
     if (sessionStorage.getItem("openin") === "stay") return;
 
     const url = location.href;
