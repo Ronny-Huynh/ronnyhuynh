@@ -1,6 +1,6 @@
 /* Links opened inside social apps run in a cramped built-in browser (no rotate, muted video).
-   Send those visitors to Chrome (Android) or Safari (iOS). Apps may refuse, so a screen
-   with manual steps is shown as the fallback. Normal browsers are left alone. */
+   Offer those visitors a button to Chrome (Android) or Safari (iOS), manual steps,
+   or staying here. Normal browsers are left alone. */
 (function () {
   "use strict";
   try {
@@ -53,6 +53,6 @@
     };
 
     if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
-    go(); // try straight away; the screen above stays if the app blocks it
+    // Never jump on load: apps that do not know these links replace the page with a blank error screen.
   } catch (e) { /* never block the site */ }
 })();
