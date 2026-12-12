@@ -241,7 +241,7 @@
     closing = false;
     dlg.removeAttribute("data-closing");
     $$("video", feed).forEach((v) => v.pause());
-    lenis && lenis.start();
+    if (!root.classList.contains("film-pending")) lenis && lenis.start(); // during the film, film.js owns Lenis
     resumeSound();
     try { curEl.hidePopover(); curEl.showPopover(); } catch (e) { /* ignore */ }
     lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
@@ -267,7 +267,7 @@
     openReels(idx < 0 ? 0 : idx);
   });
 
-  /* ---------- Gold viewfinder cursor ---------- */
+  /* ---------- Sunset Orange viewfinder cursor ---------- */
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
   if (fine) {
     const cur = $(".cursor");
@@ -285,7 +285,7 @@
     }, { passive: true });
     document.addEventListener("pointerleave", () => cur.classList.add("is-hidden"));
     document.addEventListener("pointerenter", () => cur.classList.remove("is-hidden"));
-    // Shutter: pressing snaps the frame shut and fires a gold flash
+    // Shutter: pressing snaps the frame shut and fires an accent flash
     let down = false;
     document.addEventListener("pointerdown", (e) => {
       down = true;
@@ -357,14 +357,15 @@
     soundBtn.setAttribute("aria-pressed", String(playing));
     soundLabel.textContent = playing ? "Sound on" : "Sound off";
   }
-  async function startSound() {
+  async function startSound(fadeMs) {
     if (playing) return true;
+    if (!wantSound) return false; // the visitor turned sound off
     try {
       audio.volume = 0;
       await audio.play();
       playing = true;
       renderSound();
-      fadeTo(userVol, 5000);
+      fadeTo(userVol, typeof fadeMs === "number" ? fadeMs : 5000);
       return true;
     } catch (e) { return false; } // blocked until the visitor interacts
   }
@@ -406,6 +407,14 @@
   });
   renderSound();
   if (wantSound) startSound().then((ok) => { if (ok) disarm(); });
+  // Shared hooks for film.js (opening film) and sfx.js (sound effects)
+  window.RH = Object.assign(window.RH || {}, {
+    reduce,
+    startSound,
+    soundWanted: () => wantSound,
+    soundPlaying: () => playing,
+    lenis: null,
+  });
 
   /* ---------- Nav state ---------- */
   const nav = $("#nav");
@@ -431,6 +440,8 @@
   if (full) {
     // Smooth inertial scroll
     lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
+    window.RH.lenis = lenis;
+    if (root.classList.contains("film-pending")) lenis.stop(); // film.js starts it again on film:end
     lenis.on("scroll", (e) => { ScrollTrigger.update(); navState(e.scroll, e.direction); });
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -528,21 +539,33 @@
 
   // 1) Hero entrance (plays once on load)
   $$(".hero [data-count]").forEach((el) => { el.textContent = (el.dataset.prefix || "") + "0" + (el.dataset.suffix || ""); });
+  // When the opening film is about to play, the hero waits for film:end (dispatched by film.js) and enters then.
+  const heroIntro = () => {
+    if (full) {
+      gsap.timeline({ defaults: { ease: EASE } })
+        .to(".hero-video", { scale: 1, duration: 2.6 }, 0)
+        .to(".hero-title .line-in", { yPercent: 0, filter: BLUR(0), duration: 1.5, stagger: 0.14, clearProps: "filter" }, 0.3)
+        .to(".hero-in", { opacity: 1, y: 0, filter: BLUR(0), duration: 1.2, stagger: 0.1, clearProps: "filter" }, 0.7)
+        .fromTo(".nav", { opacity: 0 }, { opacity: 1, duration: 1.2 }, 0.9)
+        .to(".nav-links a", { opacity: 1, y: 0, duration: 1, stagger: 0.07 }, 1)
+        .add(() => $$(".hero [data-count]").forEach((el) => countUp(el, { d: 2.2 })), 1.1);
+    } else {
+      $$(".hero [data-count]").forEach((el) => countUp(el, { d: 1.6, delay: 0.3 }));
+    }
+  };
   if (full) {
     gsap.set(".hero-in", { opacity: 0, y: 26, filter: BLUR(8) });
     gsap.set(".hero-title .line-in", { yPercent: 118, filter: BLUR(16) });
     gsap.set(".hero-video", { scale: 1.32 });
     gsap.set(".nav-links a", { opacity: 0, y: -14 });
-    gsap.timeline({ defaults: { ease: EASE } })
-      .to(".hero-video", { scale: 1, duration: 2.6 }, 0)
-      .to(".hero-title .line-in", { yPercent: 0, filter: BLUR(0), duration: 1.5, stagger: 0.14, clearProps: "filter" }, 0.3)
-      .to(".hero-in", { opacity: 1, y: 0, filter: BLUR(0), duration: 1.2, stagger: 0.1, clearProps: "filter" }, 0.7)
-      .from(".nav", { opacity: 0, duration: 1.2 }, 0.9)
-      .to(".nav-links a", { opacity: 1, y: 0, duration: 1, stagger: 0.07 }, 1)
-      .add(() => $$(".hero [data-count]").forEach((el) => countUp(el, { d: 2.2 })), 1.1);
-  } else {
-    $$(".hero [data-count]").forEach((el) => countUp(el, { d: 1.6, delay: 0.3 }));
   }
+  if (root.classList.contains("film-pending")) {
+    document.addEventListener("film:end", () => {
+      requestAnimationFrame(() => ScrollTrigger.refresh()); // scrollbar returns once film-pending is gone
+      heroIntro();
+    }, { once: true });
+  }
+  else heroIntro();
 
   // 2) Hero pins, then lifts away and darkens as you scroll
   if (full) {
@@ -569,7 +592,7 @@
     const reels = buildReels(val);
     const bag = [];
     let tl = null, wipes = [], busy = false, done = false;
-    const glow = () => gsap.fromTo(num, { textShadow: "0 0 0 rgba(224,177,58,0)" }, { textShadow: "0 0 44px rgba(224,177,58,.55)", duration: 0.35, yoyo: true, repeat: 1, ease: "power2.out", clearProps: "textShadow" });
+    const glow = () => gsap.fromTo(num, { textShadow: "0 0 0 rgba(247,106,45,0)" }, { textShadow: "0 0 44px rgba(247,106,45,.55)", duration: 0.35, yoyo: true, repeat: 1, ease: "power2.out", clearProps: "textShadow" });
     const hide = () => { gsap.set(num, { opacity: 0 }); gsap.set(kids, { opacity: 0 }); };
     const reset = () => {
       tl && tl.kill(); wipes.forEach((w) => w.kill()); tl = null; wipes = [];

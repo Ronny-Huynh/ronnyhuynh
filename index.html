@@ -5,22 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ronny Huynh | Videographer · Sports &amp; Cinematic</title>
 <meta name="description" content="Ronny Huynh — videographer quay thể thao, sự kiện, MV theo chuẩn điện ảnh. Main Media @ Wolf Active, TP.HCM.">
-<meta name="theme-color" content="#0a0a09">
+<meta name="theme-color" content="#090A10">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ronny Huynh — Videographer · Sports &amp; Cinematic">
 <meta property="og:description" content="+15% khách mua hàng cho Wolf Active. Từ sàn đấu đến ánh đèn sân khấu.">
 <meta property="og:image" content="assets/hero-poster.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a09'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e0b13a'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090A10'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23F76A2D'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Be+Vietnam+Pro:wght@300;400;500;600&family=Fraunces:ital,opsz,wght@1,9..144,300;1,9..144,400&display=swap">
 <script>try{var q=location.search;if(/[?&]motion=auto\b/.test(q))sessionStorage.removeItem('motion');if(/[?&]motion=full\b/.test(q))sessionStorage.setItem('motion','full');if(sessionStorage.getItem('motion')==='full')document.documentElement.setAttribute('data-force-motion','')}catch(e){}</script>
+<script>try{var q=location.search;if(/[?&]film=on\b/.test(q))sessionStorage.removeItem('film-seen');if(!/[?&]film=off\b/.test(q)&&!sessionStorage.getItem('film-seen'))document.documentElement.classList.add('film-pending')}catch(e){document.documentElement.classList.add('film-pending')}</script>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="fx.css">
+<link rel="stylesheet" href="film.css">
 </head>
 <body>
+<!-- Opening film + rotate-phone gate: built by film.js -->
+<div class="film" id="film" role="dialog" aria-modal="true" aria-label="Phim mở đầu"></div>
+<!-- Cinematic overlays (grain, vignette, letterbox, timecode HUD): built by sfx.js -->
+<div class="fx" id="fx" aria-hidden="true"></div>
 <a class="skip" href="#work">Bỏ qua, tới tác phẩm</a>
 
-<!-- Custom cursor: gold camera viewfinder (desktop pointers only, enabled by JS) -->
+<!-- Custom cursor: Sunset Orange camera viewfinder (desktop pointers only, enabled by JS) -->
 <div class="cursor" popover="manual" aria-hidden="true">
   <span class="cursor-frame"><i></i><i></i><i></i><i></i><span class="cursor-tag"><b></b><em>REC</em></span></span>
   <span class="cursor-dot"></span>
@@ -66,7 +73,7 @@
         <span class="line line-dim"><span class="line-in">đến ánh đèn sân khấu.</span></span>
       </h1>
       <div class="hero-foot hero-in">
-        <p class="hero-claim"><strong><span data-count="15" data-prefix="+" data-suffix="%">+15%</span></strong> khách mua hàng cho Wolf Active. Số liệu, không phải cảm giác. Ronny quay đúng khoảnh khắc không có lần hai, rồi dựng cho nó chốt đơn.</p>
+        <p class="hero-claim"><strong><em class="hl"><span data-count="15" data-prefix="+" data-suffix="%">+15%</span></em></strong> khách mua hàng cho Wolf Active. <em class="hl">Số liệu</em>, không phải cảm giác. Ronny quay đúng khoảnh khắc không có lần hai, rồi dựng cho nó chốt đơn.</p>
         <div class="hero-actions">
           <a class="btn btn-solid" href="#work">Xem tác phẩm <span aria-hidden="true">→</span></a>
           <a class="btn btn-ghost" href="#contact">Làm việc với Ronny</a>
@@ -79,7 +86,7 @@
   <!-- STATEMENT: words light up with scroll -->
   <section class="statement" id="statement" aria-label="Giới thiệu ngắn">
     <div class="wrap">
-      <p class="label">Videographer — Sports Specialist &amp; Cinematic Storyteller</p>
+      <p class="label slate"><b>Prologue</b> Videographer <span class="slate-sep">·</span> Sports Specialist &amp; Cinematic Storyteller</p>
       <p class="statement-text" data-words>Khoảnh khắc chỉ có một lần. Ronny quay cho trúng, dựng cho gọn, để người xem muốn bấm mua. Thể thao, sự kiện, MV: chuẩn điện ảnh, kỷ luật như một đội production của tập đoàn.</p>
     </div>
   </section>
@@ -97,7 +104,7 @@
   <!-- FEATURE: the framed clip expands to full screen -->
   <section class="feature" id="feature" aria-labelledby="feature-title">
     <div class="feature-head wrap">
-      <p class="label">Nổi bật</p>
+      <p class="label slate"><b>Trailer</b> Nổi bật</p>
       <h2 id="feature-title" class="feature-title">Thermal 02</h2>
     </div>
     <div class="feature-frame">
@@ -118,7 +125,7 @@
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <p class="label">01 — Work</p>
+          <p class="label slate"><b>Scene 01</b> Tác phẩm</p>
           <h2 id="work-title" class="sec-title">Tác phẩm</h2>
         </div>
         <div class="filters" role="group" aria-label="Lọc theo thể loại">
@@ -143,9 +150,9 @@
         <img src="assets/portrait.webp" width="1333" height="2000" alt="Ronny Huynh, ảnh đen trắng, nhìn nghiêng" loading="lazy" decoding="async">
       </figure>
       <div class="about-copy">
-        <p class="label">02 — About</p>
+        <p class="label slate"><b>Scene 02</b> Về Ronny</p>
         <h2 id="about-title" class="sec-title">Về Ronny</h2>
-        <p class="lead">Quay, dựng, chỉnh màu. Ronny làm video để thương hiệu bán được hàng.</p>
+        <p class="lead">Quay, dựng, chỉnh màu. Ronny làm video để thương hiệu <em class="hl">bán được hàng</em>.</p>
         <p>Mê hình ảnh điện ảnh và nghệ thuật, đào sâu vào thể thao, thời trang, ẩm thực, nhà hàng. Hiện là Main Media của Wolf Active, giữ toàn bộ mặt trận video của thương hiệu.</p>
         <dl class="facts">
           <div><dt>Vị trí</dt><dd>Videographer · Video Editor</dd></div>
@@ -163,14 +170,14 @@
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <p class="label">03 — Experience</p>
+          <p class="label slate"><b>Scene 03</b> Kinh nghiệm</p>
           <h2 id="exp-title" class="sec-title">Kinh nghiệm</h2>
         </div>
       </div>
       <ol class="exp-list">
         <li class="exp-row">
           <span class="exp-when">Hiện tại</span>
-          <div><h3>Main Media — Wolf Active</h3><p>Giữ toàn bộ video cho thương hiệu thể thao. Video kéo +15% lượng khách mua hàng.</p></div>
+          <div><h3>Main Media — Wolf Active</h3><p>Giữ toàn bộ video cho thương hiệu thể thao. Video kéo <em class="hl">+15%</em> lượng khách mua hàng.</p></div>
         </li>
         <li class="exp-row">
           <span class="exp-when">2025 — 2026</span>
@@ -178,7 +185,7 @@
         </li>
         <li class="exp-row">
           <span class="exp-when">2024 — 2026</span>
-          <div><h3>Video Editor · Freelance</h3><p>Cùng Rapper NP đưa kênh YouTube từ 0 lên 250 subscriber trong 2 tháng.</p></div>
+          <div><h3>Video Editor · Freelance</h3><p>Cùng Rapper NP đưa kênh YouTube từ 0 lên <em class="hl">250 subscriber</em> trong 2 tháng.</p></div>
         </li>
         <li class="exp-row">
           <span class="exp-when">2024 — 2026</span>
@@ -193,7 +200,7 @@
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <p class="label">04 — Services</p>
+          <p class="label slate"><b>Scene 04</b> Chuyên môn</p>
           <h2 id="svc-title" class="sec-title">Chuyên môn</h2>
         </div>
       </div>
@@ -210,7 +217,7 @@
   <!-- CONTACT -->
   <section class="contact" id="contact" aria-labelledby="contact-title">
     <div class="wrap">
-      <p class="label">05 — Contact</p>
+      <p class="label slate"><b>Scene 05</b> Liên hệ</p>
       <h2 id="contact-title" class="contact-title">
         <span class="line"><span class="line-in">Got an idea?</span></span>
         <span class="line line-dim"><span class="line-in">Roll with Ronny.</span></span>
@@ -224,7 +231,10 @@
     </div>
     <footer class="foot wrap">
       <span>© 2026 Ronny Huynh</span>
-      <a href="#top">Lên đầu trang ↑</a>
+      <span class="foot-links">
+        <a class="replay-film" href="?film=on">Xem lại phim mở đầu ↺</a>
+        <a href="#top">Lên đầu trang ↑</a>
+      </span>
     </footer>
   </section>
 </main>
@@ -250,6 +260,8 @@
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/vendor/lenis.min.js"></script>
+<script src="sfx.js"></script>
 <script src="main.js"></script>
+<script src="film.js"></script>
 </body>
 </html>
